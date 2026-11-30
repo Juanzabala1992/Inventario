@@ -1,4 +1,1 @@
-oc get pod tools1-6c7dc87664-fhss4 \
--o jsonpath='{range .spec.initContainers[*]}{.name}{" CPU="}{.resources.limits.cpu}{" MEM="}{.resources.limits.memory}{"\n"}{end}'
 
-oc get deploy tools1 -o yaml
