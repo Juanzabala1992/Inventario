@@ -1,7 +1,22 @@
 date -u
-oc exec -n dynatrace openshift-interno-activegate-0 -c activegate -- ss -ntp
+oc exec -n dynatrace openshift-interno-activegate-0 -c activegate -- \
+  cat /proc/net/tcp /proc/net/tcp6 | python3 -c '
+import sys, socket, struct
 
+def endpoint(value):
+    address, port = value.split(":")
+    raw = b"".join(struct.pack("<I", int(address[i:i+8], 16))
+                   for i in range(0, len(address), 8))
+    family = socket.AF_INET if len(raw) == 4 else socket.AF_INET6
+    ip = socket.inet_ntop(family, raw).removeprefix("::ffff:") if sys.version_info >= (3, 9) else socket.inet_ntop(family, raw).replace("::ffff:", "")
+    return "{}:{}".format(ip, int(port, 16))
 
-oc exec -n dynatrace openshift-interno-activegate-0 -c activegate -- netstat -ntp
+print("ESTADO     LOCAL -> REMOTO")
+for line in sys.stdin:
+    fields = line.split()
+    if len(fields) >= 4 and fields[3] in ("01", "02"):
+        state = {"01": "ESTAB", "02": "SYN-SENT"}[fields[3]]
+        print("{:10} {} -> {}".format(state, endpoint(fields[1]), endpoint(fields[2])))
+'
 
 
