@@ -1,16 +1,2 @@
-
-oc get pod openshift-interno-activegate-0 -n dynatrace \
-  -o jsonpath='{range .status.containerStatuses[*]}{.name}{"  reinicios="}{.restartCount}{"  causa="}{.lastState.terminated.reason}{"  codigo="}{.lastState.terminated.exitCode}{"  fin="}{.lastState.terminated.finishedAt}{"\n"}{end}'
-
-
-
-
-oc logs -n dynatrace openshift-interno-activegate-0 \
-  --previous --timestamps --tail=100
-
-
-
-oc describe pod openshift-interno-activegate-0 -n dynatrace |
-  sed -n '/^Events:/,$p'
-
-
+oc logs -n dynatrace openshift-interno-activegate-0 -c activegate \
+  --previous --timestamps > activegate-anterior.log
