@@ -1,7 +1,21 @@
-oc describe pod openshift-interno-activegate-0 -n dynatrace |
-  grep -E 'Liveness:|Readiness:|Startup:'
 
-awk '/Shutting down|Already shutdown|;stopped/{exit} {print}' activegate-anterior.log |
-  grep -Ei 'warn|error|severe|exception|timeout|outofmemory|refused|proxy' |
-  head -40
+POD=openshift-interno-activegate-0
+DESTINO=ls8200ppc00821.xmp.net.intra
+
+date -u
+oc exec -n dynatrace "$POD" -c activegate -- \
+  curl --noproxy '*' --connect-timeout 5 --max-time 10 -sS -o /dev/null \
+  -w 'directo peer=%{remote_ip} tcp=%{time_connect}s http=%{http_code}\n' \
+  "https://$DESTINO/"
+
+
+PROXY='http://HOST-DEL-PROXY:PUERTO'
+
+date -u
+oc exec -n dynatrace "$POD" -c activegate -- \
+  curl --noproxy '' --proxy "$PROXY" --connect-timeout 5 --max-time 10 \
+  -sS -o /dev/null \
+  -w 'proxy peer=%{remote_ip} CONNECT=%{http_connect} http=%{http_code}\n' \
+  "https://$DESTINO/"
+
 
