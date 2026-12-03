@@ -1,2 +1,7 @@
+date -u
+oc exec -n dynatrace openshift-interno-activegate-0 -c activegate -- ss -ntp
 
-oc get dynakube -n dynatrace -o go-template='{{range .items}}{{.metadata.name}}{{"\t"}}{{if .spec.proxy}}{{if .spec.proxy.valueFrom}}proxy por Secret: {{.spec.proxy.valueFrom}}{{else if .spec.proxy.value}}proxy configurado en spec.proxy.value{{else}}spec.proxy vacío{{end}}{{else}}sin spec.proxy{{end}}{{"\n"}}{{end}}'
+
+oc exec -n dynatrace openshift-interno-activegate-0 -c activegate -- netstat -ntp
+
+
